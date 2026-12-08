@@ -126,4 +126,38 @@ class ServicioReservaTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new Reserva("R1", estudianteId, horarioId));
     }
+
+    // ---- Actividad 3: expediente V&V de RF03 ----
+
+    // CP-03 (Act. 3) | RF03 / RN01 / CA-03: una reserva CANCELADA no bloquea el horario
+    @Test
+    void debePermitirReservarHorarioLiberadoTrasCancelacion() {
+        // Arrange
+        disponibilidadRepository.save(new Disponibilidad("H1", true));
+        Reserva primera = servicio.reservar("E1", "H1");
+        servicio.cancelar(primera.getId());
+
+        // Act
+        Reserva segunda = servicio.reservar("E2", "H1");
+
+        // Assert
+        assertAll(
+                () -> assertEquals(EstadoReserva.ACTIVA, segunda.getEstado()),
+                () -> assertEquals(EstadoReserva.CANCELADA, primera.getEstado()),
+                () -> assertFalse(disponibilidadRepository.findById("H1").orElseThrow().isDisponible())
+        );
+    }
+
+    // CP-05 (Act. 3) | RN01 / CA-04 | DEF-01: el horario se vuelve a publicar con una reserva activa
+    @Test
+    void noDebePermitirDosReservasActivasSiElHorarioSeVuelveAPublicar() {
+        // Arrange
+        disponibilidadRepository.save(new Disponibilidad("H1", true));
+        servicio.reservar("E1", "H1");
+        disponibilidadRepository.save(new Disponibilidad("H1", true)); // el docente publica de nuevo la franja
+
+        // Act + Assert
+        assertThrows(HorarioNoDisponibleException.class,
+                () -> servicio.reservar("E2", "H1"));
+    }
 }
