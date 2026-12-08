@@ -7,6 +7,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ServicioReservaTest {
@@ -159,5 +166,53 @@ class ServicioReservaTest {
         // Act + Assert
         assertThrows(HorarioNoDisponibleException.class,
                 () -> servicio.reservar("E2", "H1"));
+    }
+
+    // ---- Semana 8: expediente técnico final ----
+
+    // CP-07 | RF03 / RN01 | DEF-02: dos solicitudes simultáneas sobre el mismo horario
+    @Test
+    void soloUnaDeDosReservasSimultaneasQuedaActiva() throws Exception {
+        // Arrange: el repositorio detiene a cada hilo justo después de comprobar disponibilidad,
+        // hasta que el otro llegue al mismo punto (o pasen 300 ms). Así el choque es reproducible.
+        CountDownLatch ambosVerificaron = new CountDownLatch(2);
+        InMemoryReservaRepository repoConPausa = new InMemoryReservaRepository() {
+            @Override
+            public boolean existeActivaParaHorario(String horarioId) {
+                boolean existe = super.existeActivaParaHorario(horarioId);
+                ambosVerificaron.countDown();
+                try {
+                    ambosVerificaron.await(300, TimeUnit.MILLISECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return existe;
+            }
+        };
+        disponibilidadRepository.save(new Disponibilidad("H1", true));
+        ServicioReserva servicioConcurrente = new ServicioReserva(repoConPausa, disponibilidadRepository);
+        ExecutorService hilos = Executors.newFixedThreadPool(2);
+
+        // Act
+        List<Future<Boolean>> intentos = List.of(
+                hilos.submit(() -> intentarReservar(servicioConcurrente, "E1")),
+                hilos.submit(() -> intentarReservar(servicioConcurrente, "E2")));
+        long exitosas = 0;
+        for (Future<Boolean> intento : intentos) {
+            if (intento.get(5, TimeUnit.SECONDS)) exitosas++;
+        }
+        hilos.shutdown();
+
+        // Assert
+        assertEquals(1, exitosas, "Solo una de las dos solicitudes simultáneas debe quedar ACTIVA");
+    }
+
+    private static boolean intentarReservar(ServicioReserva s, String estudianteId) {
+        try {
+            s.reservar(estudianteId, "H1");
+            return true;
+        } catch (HorarioNoDisponibleException e) {
+            return false;
+        }
     }
 }
