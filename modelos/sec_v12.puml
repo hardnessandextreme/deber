@@ -1,0 +1,49 @@
+@startuml
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam LifeLineBorderColor black
+skinparam ArrowColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam GroupBorderColor black
+skinparam GroupBackgroundColor #F2F2F2
+title SD-03 Secuencia de CU-03 Reservar tutoría v1.2 (CR-08)
+autonumber
+actor Estudiante
+participant ServicioReserva as S
+participant DisponibilidadRepository as DR
+participant ReservaRepository as RR
+participant ":Reserva" as R
+actor "Coordinador Académico" as C
+Estudiante -> S : reservar(E1, H9)
+note over S : candado (DEF-02): una solicitud a la vez
+S -> DR : findById(H9)
+DR --> S : disponibilidad (inicio)
+S -> RR : existeActivaParaHorario(H9)
+alt no disponible o con reserva que ocupa el horario (RN01)
+  S --> Estudiante : HorarioNoDisponibleException
+else disponible
+  S -> S : requiereAprobacion(inicio)
+  alt anticipación >= 2 h
+    S -> R ** : new Reserva(...) [ACTIVA]
+    S -> RR : save(reserva)
+    S --> Estudiante : reserva ACTIVA (confirmada)
+  else anticipación < 2 h
+    S -> R ** : pendienteDeAprobacion(...) [PENDIENTE_APROBACION]
+    S -> RR : save(reserva)
+    S --> Estudiante : reserva PENDIENTE_APROBACION
+    C -> S : aprobar(id, COORDINADOR_ACADEMICO) / rechazar(...)
+    alt aprueba
+      S -> R : aprobar()
+      S --> C : reserva ACTIVA
+    else rechaza
+      S -> R : rechazar()
+      S -> DR : liberar horario y save
+      S --> C : reserva RECHAZADA, horario libre
+    end
+  end
+end
+@enduml

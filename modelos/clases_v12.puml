@@ -1,0 +1,77 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor white
+skinparam classBorderColor black
+skinparam classArrowColor black
+skinparam noteBackgroundColor #F2F2F2
+skinparam noteBorderColor black
+hide circle
+title DC-01 Diagrama de clases v1.2 (RF03 v2, CR-08 y DEF-02)
+class Disponibilidad {
+ - horarioId : String
+ - inicio : LocalDateTime
+ - disponible : boolean
+ + isDisponible() : boolean
+ + getInicio() : LocalDateTime
+ + ocupar() : void
+ + liberar() : void
+}
+class Reserva {
+ - id : String
+ - estudianteId : String
+ - horarioId : String
+ - estado : EstadoReserva
+ + {static} pendienteDeAprobacion(id, estudianteId, horarioId) : Reserva
+ + ocupaHorario() : boolean
+ + aprobar() : void
+ + rechazar() : void
+ + cancelar() : void
+}
+enum EstadoReserva {
+ ACTIVA
+ PENDIENTE_APROBACION
+ RECHAZADA
+ CANCELADA
+}
+enum Rol {
+ ESTUDIANTE
+ DOCENTE
+ COORDINADOR_ACADEMICO
+}
+class ServicioReserva {
+ + ANTICIPACION_SIN_APROBACION : Duration = 2 h
+ - reloj : Clock
+ + reservar(estudianteId, horarioId) : Reserva
+ + requiereAprobacion(inicio) : boolean
+ + aprobar(reservaId, rol : Rol) : Reserva
+ + rechazar(reservaId, rol : Rol) : Reserva
+ + cancelar(reservaId) : Reserva
+}
+interface ReservaRepository {
+ + save(r : Reserva) : Reserva
+ + findById(id : String) : Optional<Reserva>
+ + existeActivaParaHorario(horarioId : String) : boolean
+}
+interface DisponibilidadRepository {
+ + save(d : Disponibilidad) : Disponibilidad
+ + findById(horarioId : String) : Optional<Disponibilidad>
+}
+Disponibilidad "1" -- "0..*" Reserva : se reserva en <
+Reserva --> EstadoReserva
+ServicioReserva ..> Rol
+ServicioReserva --> ReservaRepository
+ServicioReserva --> DisponibilidadRepository
+note bottom of Reserva
+  RN01: a lo sumo una Reserva que ocupe el horario
+  (ACTIVA o PENDIENTE_APROBACION) por horarioId.
+end note
+note right of ServicioReserva
+  reservar, aprobar, rechazar y cancelar
+  son atómicos (synchronized, DEF-02).
+  requiereAprobacion: anticipación < 2 h
+end note
+@enduml
