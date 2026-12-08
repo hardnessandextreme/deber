@@ -12,7 +12,10 @@ public class ServicioReserva {
         this.disponibilidadRepository = disponibilidadRepository;
     }
 
-    public Reserva reservar(String estudianteId, String horarioId) {
+    // DEF-02: verificar disponibilidad y crear la reserva debe ser una sola operación atómica.
+    // ponytail: candado de una sola instancia; con base de datos real usar restricción única
+    // (horario_id con reserva activa) o bloqueo transaccional.
+    public synchronized Reserva reservar(String estudianteId, String horarioId) {
         validarTexto(estudianteId, "estudianteId");
         validarTexto(horarioId, "horarioId");
 
@@ -30,7 +33,7 @@ public class ServicioReserva {
         return reservaRepository.save(reserva);
     }
 
-    public Reserva cancelar(String reservaId) {
+    public synchronized Reserva cancelar(String reservaId) {
         validarTexto(reservaId, "reservaId");
 
         Reserva reserva = reservaRepository.findById(reservaId)
