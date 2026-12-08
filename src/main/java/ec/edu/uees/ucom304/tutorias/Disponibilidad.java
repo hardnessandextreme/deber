@@ -1,13 +1,14 @@
 package ec.edu.uees.ucom304.tutorias;
 
-import java.util.Objects;
-
 public class Disponibilidad {
     private final String horarioId;
     private boolean disponible;
 
     public Disponibilidad(String horarioId, boolean disponible) {
-        this.horarioId = Objects.requireNonNull(horarioId);
+        if (horarioId == null || horarioId.isBlank()) {
+            throw new IllegalArgumentException("horarioId no puede ser nulo ni vacío");
+        }
+        this.horarioId = horarioId;
         this.disponible = disponible;
     }
 
