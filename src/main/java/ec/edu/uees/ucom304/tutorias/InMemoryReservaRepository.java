@@ -21,6 +21,6 @@ public class InMemoryReservaRepository implements ReservaRepository {
     @Override
     public boolean existeActivaParaHorario(String horarioId) {
         return data.values().stream()
-                .anyMatch(r -> r.getHorarioId().equals(horarioId) && r.getEstado() == EstadoReserva.ACTIVA);
+                .anyMatch(r -> r.getHorarioId().equals(horarioId) && r.ocupaHorario());
     }
 }
