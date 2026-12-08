@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam usecaseBackgroundColor white
+skinparam usecaseBorderColor black
+skinparam actorBorderColor black
+skinparam actorBackgroundColor white
+skinparam rectangleBorderColor black
+left to right direction
+actor Estudiante as E
+actor Docente as D
+rectangle "Sistema de Gestión de Tutorías - v1.0" {
+  usecase "CU-01 Registrar disponibilidad" as CU1
+  usecase "CU-02 Consultar disponibilidad" as CU2
+  usecase "CU-03 Reservar tutoría" as CU3
+  usecase "CU-04 Cancelar reserva" as CU4
+  usecase "CU-05 Notificar confirmación" as CU5
+}
+D --> CU1
+E --> CU2
+E --> CU3
+E --> CU4
+CU3 ..> CU5 : <<include>>
+CU5 -- D
+@enduml

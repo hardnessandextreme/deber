@@ -1,0 +1,56 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor white
+skinparam classBorderColor black
+skinparam classArrowColor black
+hide circle
+title DC-01 Diagrama de clases v1.0
+class Estudiante {
+ - id : String
+ - nombre : String
+}
+class Docente {
+ - id : String
+ - nombre : String
+}
+class Disponibilidad {
+ - horarioId : String
+ - disponible : boolean
+ + isDisponible() : boolean
+ + ocupar() : void
+ + liberar() : void
+}
+class Reserva {
+ - id : String
+ - estudianteId : String
+ - horarioId : String
+ - estado : EstadoReserva
+ + cancelar() : void
+}
+enum EstadoReserva {
+ ACTIVA
+ CANCELADA
+}
+class ServicioReserva {
+ + reservar(estudianteId, horarioId) : Reserva
+ + cancelar(reservaId) : Reserva
+}
+interface ReservaRepository {
+ + save(r : Reserva) : Reserva
+ + findById(id : String) : Optional<Reserva>
+}
+interface DisponibilidadRepository {
+ + save(d : Disponibilidad) : Disponibilidad
+ + findById(horarioId : String) : Optional<Disponibilidad>
+}
+Docente "1" -- "0..*" Disponibilidad : publica >
+Estudiante "1" -- "0..*" Reserva : realiza >
+Disponibilidad "1" -- "0..*" Reserva : se reserva en <
+Reserva --> EstadoReserva
+ServicioReserva --> ReservaRepository
+ServicioReserva --> DisponibilidadRepository
+@enduml

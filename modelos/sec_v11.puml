@@ -1,0 +1,44 @@
+@startuml
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam LifeLineBorderColor black
+skinparam ArrowColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam GroupBorderColor black
+skinparam GroupBackgroundColor #F2F2F2
+title SD-03 Secuencia de CU-03 Reservar tutoría v1.1 (corregida)
+autonumber
+actor Estudiante
+participant "UI Reservas" as UI
+participant ServicioReserva as S
+participant DisponibilidadRepository as DR
+participant ":Disponibilidad" as D
+participant ReservaRepository as RR
+participant ":Reserva" as R
+Estudiante -> UI : seleccionarHorario(H1)
+UI -> S : reservar(E1, H1)
+S -> S : validarTexto(E1, H1)
+S -> DR : findById(H1)
+alt horario inexistente
+  DR --> S : Optional.empty
+  S --> UI : IllegalArgumentException
+else horario encontrado
+  DR --> S : disponibilidad
+  S -> D : isDisponible()
+  S -> RR : existeActivaParaHorario(H1)
+  alt no disponible o con reserva ACTIVA (RN01)
+    S --> UI : HorarioNoDisponibleException
+  else disponible y sin reserva ACTIVA
+    S -> R ** : new Reserva(id, E1, H1)
+    S -> D : ocupar()
+    S -> DR : save(disponibilidad)
+    S -> RR : save(reserva)
+    S --> UI : reserva (ACTIVA)
+  end
+end
+UI --> Estudiante : resultado
+@enduml

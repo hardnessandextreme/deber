@@ -1,0 +1,53 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor white
+skinparam classBorderColor black
+skinparam classArrowColor black
+skinparam noteBackgroundColor #F2F2F2
+skinparam noteBorderColor black
+hide circle
+title DC-01 Diagrama de clases v1.1 (fragmento de RF03)
+class Disponibilidad {
+ - horarioId : String
+ - disponible : boolean
+ + isDisponible() : boolean
+ + ocupar() : void
+ + liberar() : void
+}
+class Reserva {
+ - id : String
+ - estudianteId : String
+ - horarioId : String
+ - estado : EstadoReserva
+ + cancelar() : void
+}
+enum EstadoReserva {
+ ACTIVA
+ CANCELADA
+}
+class ServicioReserva {
+ + reservar(estudianteId, horarioId) : Reserva
+ + cancelar(reservaId) : Reserva
+}
+interface ReservaRepository {
+ + save(r : Reserva) : Reserva
+ + findById(id : String) : Optional<Reserva>
+ + existeActivaParaHorario(horarioId : String) : boolean
+}
+interface DisponibilidadRepository {
+ + save(d : Disponibilidad) : Disponibilidad
+ + findById(horarioId : String) : Optional<Disponibilidad>
+}
+Disponibilidad "1" -- "0..*" Reserva : se reserva en <
+Reserva --> EstadoReserva
+ServicioReserva --> ReservaRepository
+ServicioReserva --> DisponibilidadRepository
+note bottom of Reserva
+  RN01: {a lo sumo una Reserva con
+  estado = ACTIVA por cada horarioId}
+end note
+@enduml

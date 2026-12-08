@@ -1,0 +1,33 @@
+@startuml
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ParticipantBackgroundColor white
+skinparam ParticipantBorderColor black
+skinparam LifeLineBorderColor black
+skinparam ArrowColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+title SD-03 Secuencia de CU-03 Reservar tutoría v1.0
+autonumber
+actor Estudiante
+participant "UI Reservas" as UI
+participant ServicioReserva as S
+participant DisponibilidadRepository as DR
+participant ":Reserva" as R
+participant ":Disponibilidad" as D
+participant ReservaRepository as RR
+participant ":Docente" as DOC
+Estudiante -> UI : seleccionarHorario(H1)
+UI -> S : reservar(E1, H1)
+S -> DR : findById(H1)
+DR --> S : disponibilidad
+S -> R ** : new Reserva(id, E1, H1)
+S -> R : validarDisponibilidad(H1)
+S -> D : ocupar()
+S -> DR : save(disponibilidad)
+S -> RR : save(reserva)
+S -> DOC : notificar(reserva)
+S --> UI : reserva
+UI --> Estudiante : "Reserva confirmada"
+@enduml
