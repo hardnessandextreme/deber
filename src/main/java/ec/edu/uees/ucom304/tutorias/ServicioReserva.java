@@ -19,7 +19,8 @@ public class ServicioReserva {
         Disponibilidad disponibilidad = disponibilidadRepository.findById(horarioId)
                 .orElseThrow(() -> new IllegalArgumentException("Horario inexistente: " + horarioId));
 
-        if (!disponibilidad.isDisponible()) {
+        // RN01 (DEF-01): la bandera "disponible" no basta, se consulta la fuente de verdad (reservas activas)
+        if (!disponibilidad.isDisponible() || reservaRepository.existeActivaParaHorario(horarioId)) {
             throw new HorarioNoDisponibleException(horarioId);
         }
 

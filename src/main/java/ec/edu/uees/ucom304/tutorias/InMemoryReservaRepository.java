@@ -17,4 +17,10 @@ public class InMemoryReservaRepository implements ReservaRepository {
     public Optional<Reserva> findById(String id) {
         return Optional.ofNullable(data.get(id));
     }
+
+    @Override
+    public boolean existeActivaParaHorario(String horarioId) {
+        return data.values().stream()
+                .anyMatch(r -> r.getHorarioId().equals(horarioId) && r.getEstado() == EstadoReserva.ACTIVA);
+    }
 }
